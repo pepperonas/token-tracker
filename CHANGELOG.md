@@ -23,6 +23,20 @@ Alle nennenswerten Änderungen an diesem Projekt. Format lose nach
 
 - Das Versprechen „Hell/Dunkel“: Es gibt nur ein dunkles Theme.
 
+## [0.10.2] — 2026-12-25
+
+### Added
+
+- `BACKUP_KEEP` legt fest, wie viele Sicherungen behalten werden (Standard
+  weiterhin 10, mindestens 1).
+
+### Fixed
+
+- Eine unterbrochene Sicherung, etwa beim Neustart des Servers, blieb als halbe
+  Datei liegen, zählte als vollwertiger Stand und war sogar Maßstab für die
+  Prüfung, ob eine neue Sicherung zu klein ist. Sicherungen bekommen ihren
+  Namen jetzt erst, wenn sie vollständig sind; Reste werden aufgeräumt.
+
 ## [0.10.1] — 2026-10-08
 
 ### Fixed

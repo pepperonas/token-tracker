@@ -3,7 +3,7 @@ const path = require('path');
 // config.js resolves everything from process.env at require time. We snapshot and
 // restore the relevant vars, and re-require the module fresh for each scenario.
 const CONFIG_ENV_KEYS = [
-  'HOME', 'CLAUDE_DIR', 'PORT', 'BACKUP_PATH', 'BACKUP_INTERVAL_HOURS',
+  'HOME', 'CLAUDE_DIR', 'PORT', 'BACKUP_PATH', 'BACKUP_INTERVAL_HOURS', 'BACKUP_KEEP',
   'MULTI_USER', 'GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'SESSION_SECRET',
   'BASE_URL', 'GITHUB_TOKEN', 'GITHUB_CACHE_TTL_MINUTES', 'SHARE_ADMIN_KEY',
   'DATA_DIR', 'DB_PATH'
@@ -72,6 +72,13 @@ describe('config', () => {
     it('defaults GITHUB_CACHE_TTL_MINUTES to 15', () => {
       expect(loadConfig({}).GITHUB_CACHE_TTL_MINUTES).toBe(15);
       expect(loadConfig({ GITHUB_CACHE_TTL_MINUTES: '120' }).GITHUB_CACHE_TTL_MINUTES).toBe(120);
+    });
+
+    it('keeps 10 snapshots unless BACKUP_KEEP says otherwise, and never fewer than one', () => {
+      expect(loadConfig({}).BACKUP_KEEP).toBe(10);
+      expect(loadConfig({ BACKUP_KEEP: '3' }).BACKUP_KEEP).toBe(3);
+      expect(loadConfig({ BACKUP_KEEP: 'many' }).BACKUP_KEEP).toBe(10);
+      expect(loadConfig({ BACKUP_KEEP: '-2' }).BACKUP_KEEP).toBe(1);
     });
 
     it('defaults BACKUP_INTERVAL_HOURS to 6', () => {

@@ -5,12 +5,12 @@
 <!-- BADGES:START -->
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.10.1-ff6b00?style=for-the-badge&logo=semanticrelease&logoColor=white" alt="Version 0.10.1">
-  <img src="https://img.shields.io/badge/lines_of_code-50.6k-58a6ff?style=for-the-badge&logo=javascript&logoColor=white" alt="50596 lines of code across 98 files">
+  <img src="https://img.shields.io/badge/version-v0.10.2-ff6b00?style=for-the-badge&logo=semanticrelease&logoColor=white" alt="Version 0.10.2">
+  <img src="https://img.shields.io/badge/lines_of_code-50.7k-58a6ff?style=for-the-badge&logo=javascript&logoColor=white" alt="50692 lines of code across 98 files">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/tests-830_passing-3fb950?style=for-the-badge&logo=vitest&logoColor=white" alt="830 tests passing">
+  <img src="https://img.shields.io/badge/tests-835_passing-3fb950?style=for-the-badge&logo=vitest&logoColor=white" alt="835 tests passing">
   <img src="https://img.shields.io/badge/achievements-1224-8957e5?style=for-the-badge&logo=trophy&logoColor=white" alt="1224 achievements">
   <img src="https://img.shields.io/badge/build_step-none-1a7f37?style=for-the-badge&logo=esbuild&logoColor=white" alt="no build step">
 </p>
@@ -208,7 +208,7 @@ Dashboard for analyzing your AI coding token usage (Claude Code, OpenAI Codex, G
 - **Period comparison** — always-visible inline pill selector (Off / Prev. Period / Last 7d / 30d / 90d / Custom) instantly compares two periods side-by-side with 8 metrics (Tokens/Min, Lines/Hour, Cost/Line, Tokens/Line, Lines/Turn, Tools/Turn, I/O Ratio, Coding Hours), delta percentages, and color-coded improvement/regression indicators — one click to activate, no toggle needed
 - **HTML export** — mobile-responsive interactive snapshot with Chart.js, 8 tabs (Overview, Charts, Sessions, Projects, Models, Tools, Productivity, Achievements), 12+ charts, and sortable tables. Optimized for phones (412px+) with adaptive layouts, touch-friendly tabs, and responsive chart rendering
 - **Global comparison** — compare your stats against the average of all users (multi-user mode)
-- **830 automated tests** (unit + integration + multi-user API + achievements)
+- **835 automated tests** (unit + integration + multi-user API + achievements)
 - **Per-project report (HTML + PDF)** — standalone, print-optimised report per project: KPIs, cost split by component including both cache-write tiers, cost over time, model and session tables, and a methodology section. No CDN, no chart library — inline SVG only. "PDF" is the browser's own print dialog
 - **"How it adds up"** — a methodology dialog behind every KPI: formulas, the 5-minute idle cap, the price source, and what is deliberately not counted
 - **Accurate cache pricing** — cache writes billed by TTL tier (5 min = 1.25x input, 1 h = 2x). Claude Code writes mostly to the 1-hour cache; a flat rate understates cost by ~8.5%
@@ -284,6 +284,7 @@ Create a `.env` file (optional for single-user, required for multi-user):
 | `DB_PATH` | `data/tracker.db` | Path to SQLite database |
 | `BACKUP_PATH` | *(empty)* | Destination directory for automatic backups |
 | `BACKUP_INTERVAL_HOURS` | `6` | Backup interval in hours |
+| `BACKUP_KEEP` | `10` | Number of backups to keep |
 | `GITHUB_TOKEN` | — | GitHub Personal Access Token (for GitHub tab) |
 | `CLAUDE_USAGE_POLL_MINUTES` | `5` | Minutes between fetches of the Claude subscription limits (minimum 2) |
 | `CLAUDE_USAGE_ENABLED` | `true` | `false` switches the subscription limits off (always off in multi-user mode) |
@@ -412,7 +413,7 @@ The Overview tab displays currently active Claude Code sessions live (green sect
 | JSON export | `curl http://localhost:5010/api/export > export.json` |
 
 - Backups are created on startup and at the configured interval
-- Maximum 10 backup copies (older ones are automatically deleted)
+- Maximum 10 backup copies, adjustable with `BACKUP_KEEP` (older ones are automatically deleted)
 - Atomic backup via SQLite `VACUUM INTO`
 - Safety check: rejects backups smaller than 50% of last backup to prevent saving corrupt/empty databases
 

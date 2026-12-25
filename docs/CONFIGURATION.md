@@ -35,9 +35,11 @@ rely on that: they point both at a throwaway directory **before** requiring
 |---|---|---|
 | `BACKUP_PATH` | *(unset — no backups)* | Directory for periodic snapshots. Setting it enables the feature. |
 | `BACKUP_INTERVAL_HOURS` | `24` | Hours between snapshots. One is taken at startup. |
+| `BACKUP_KEEP` | `10` | How many snapshots to keep (at least 1). Each one is a full copy of the database. |
 
 Snapshots use SQLite `VACUUM INTO`, so they are atomic and safe while the
-database is being written. The 10 most recent are kept. A new snapshot smaller
+database is being written. The `BACKUP_KEEP` most recent are kept,
+and one that was interrupted is cleared away before the next. A new snapshot smaller
 than **half** the previous one is rejected rather than saved — a corrupt or
 truncated database must not quietly replace a good backup.
 

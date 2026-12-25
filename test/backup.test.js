@@ -69,6 +69,60 @@ describe('backup', () => {
     });
   });
 
+  describe('interrupted snapshots', () => {
+    const names = () => fs.readdirSync(backupDir).sort();
+
+    it('never shows an unfinished snapshot under its final name', () => {
+      fs.mkdirSync(backupDir, { recursive: true });
+      const { getDB } = require('../lib/db');
+      const db = getDB();
+      const exec = db.exec.bind(db);
+      const targets = [];
+      db.exec = (sql) => {
+        const m = /VACUUM INTO '(.*)'/.exec(sql);
+        if (m) targets.push(m[1]);
+        return exec(sql);
+      };
+      try {
+        const result = backupToPath(backupDir);
+        expect(targets).toEqual([`${result.path}.partial`]);
+        expect(names()).toEqual([path.basename(result.path)]);
+      } finally {
+        delete db.exec;
+      }
+    });
+
+    it('clears what a killed process left behind and keeps whole snapshots', () => {
+      fs.mkdirSync(backupDir, { recursive: true });
+      const put = (f) => fs.writeFileSync(path.join(backupDir, f), 'data');
+      put('tracker-backup-2026-02-20T00-00-00.db');
+      // before 0.10.2: written under the final name, journal still beside it
+      put('tracker-backup-2026-02-21T00-00-00.db');
+      put('tracker-backup-2026-02-21T00-00-00.db-journal');
+      put('tracker-backup-2026-02-22T00-00-00.db-journal');
+      // since then
+      put('tracker-backup-2026-02-23T00-00-00.db.partial');
+      put('tracker-backup-2026-02-23T00-00-00.db.partial-journal');
+      put('notes.db-journal');
+
+      const result = backupToPath(backupDir);
+      expect(names()).toEqual([
+        'notes.db-journal',
+        'tracker-backup-2026-02-20T00-00-00.db',
+        path.basename(result.path)
+      ].sort());
+    });
+
+    it('measures the shrink guard against the last whole snapshot', () => {
+      const good = backupToPath(backupDir);
+      fs.appendFileSync(good.path, Buffer.alloc(good.size * 4, 0));
+      fs.writeFileSync(path.join(backupDir, 'tracker-backup-2099-01-01T00-00-00.db'), 'x');
+      fs.writeFileSync(path.join(backupDir, 'tracker-backup-2099-01-01T00-00-00.db-journal'), 'x');
+      expect(() => backupToPath(backupDir)).toThrow(/<50%/);
+      expect(names()).toEqual([path.basename(good.path)]);
+    });
+  });
+
   describe('pruneBackups', () => {
     it('keeps only N most recent backups', () => {
       fs.mkdirSync(backupDir, { recursive: true });
@@ -85,6 +139,15 @@ describe('backup', () => {
 
       const remaining = fs.readdirSync(backupDir).filter(f => f.startsWith('tracker-backup-'));
       expect(remaining.length).toBe(3);
+    });
+
+    it('uses the configured number when none is passed', () => {
+      const { BACKUP_KEEP } = require('../lib/config');
+      fs.mkdirSync(backupDir, { recursive: true });
+      for (let i = 0; i < BACKUP_KEEP + 2; i++) {
+        fs.writeFileSync(path.join(backupDir, `tracker-backup-2026-02-20T00-00-${10 + i}.db`), 'data');
+      }
+      expect(pruneBackups(backupDir)).toBe(2);
     });
 
     it('returns 0 for non-existent directory', () => {

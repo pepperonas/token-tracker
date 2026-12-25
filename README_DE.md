@@ -5,12 +5,12 @@
 <!-- BADGES:START -->
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.10.1-ff6b00?style=for-the-badge&logo=semanticrelease&logoColor=white" alt="Version 0.10.1">
-  <img src="https://img.shields.io/badge/lines_of_code-50.6k-58a6ff?style=for-the-badge&logo=javascript&logoColor=white" alt="50596 lines of code across 98 files">
+  <img src="https://img.shields.io/badge/version-v0.10.2-ff6b00?style=for-the-badge&logo=semanticrelease&logoColor=white" alt="Version 0.10.2">
+  <img src="https://img.shields.io/badge/lines_of_code-50.7k-58a6ff?style=for-the-badge&logo=javascript&logoColor=white" alt="50692 lines of code across 98 files">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/tests-830_passing-3fb950?style=for-the-badge&logo=vitest&logoColor=white" alt="830 tests passing">
+  <img src="https://img.shields.io/badge/tests-835_passing-3fb950?style=for-the-badge&logo=vitest&logoColor=white" alt="835 tests passing">
   <img src="https://img.shields.io/badge/achievements-1224-8957e5?style=for-the-badge&logo=trophy&logoColor=white" alt="1224 achievements">
   <img src="https://img.shields.io/badge/build_step-none-1a7f37?style=for-the-badge&logo=esbuild&logoColor=white" alt="no build step">
 </p>
@@ -208,7 +208,7 @@ Dashboard zur Analyse deiner Token-Nutzung für KI-Coding-Assistenten (Claude Co
 - **Perioden-Vergleich** — immer sichtbare Pill-Leiste (Aus / Vorperiode / Letzte 7T / 30T / 90T / Eigener) vergleicht zwei Zeiträume sofort nebeneinander mit 8 Metriken (Tokens/Min, Zeilen/Stunde, Kosten/Zeile, Tokens/Zeile, Zeilen/Nachricht, Tools/Nachricht, I/O-Verhältnis, Coding-Stunden), Delta-Prozenten und farbcodierten Verbesserungs-/Verschlechterungsanzeigen — ein Klick genügt, kein separater Toggle nötig
 - **HTML-Export** — mobil-optimierter interaktiver Snapshot mit Chart.js, 8 Tabs (Übersicht, Charts, Sitzungen, Projekte, Modelle, Tools, Produktivität, Achievements), 12+ Charts und sortierbaren Tabellen. Optimiert für Smartphones (412px+) mit adaptiven Layouts, Touch-freundlichen Tabs und responsiven Chart-Darstellungen
 - **Globaler Vergleich** — eigene Statistiken gegen den Durchschnitt aller Nutzer vergleichen (Multi-User-Modus)
-- **830 automatisierte Tests** (Unit + Integration + Multi-User API + Achievements)
+- **835 automatisierte Tests** (Unit + Integration + Multi-User API + Achievements)
 - **Projekt-Report (HTML + PDF)** — eigenständiger, druckoptimierter Report je Projekt: Kennzahlen, Kosten nach Komponente inklusive beider Cache-Schreibstufen, Kostenverlauf, Modell- und Sitzungstabellen sowie ein Abschnitt zum Rechenweg. Ohne CDN und ohne Chart-Bibliothek — Diagramme sind Inline-SVG. „PDF" läuft über den Druckdialog des Browsers
 - **„Wie wird gerechnet?"** — ein Rechenweg-Dialog hinter jeder Kennzahl: Formeln, der 5-Minuten-Deckel, die Preisquelle und was bewusst nicht erfasst wird
 - **Exakte Cache-Preise** — Cache-Schreibvorgänge werden nach Laufzeit abgerechnet (5 Min = 1,25× Eingabe, 1 Std = 2×). Claude Code schreibt überwiegend in den 1-Stunden-Cache; ein Pauschalsatz beziffert die Kosten rund 8,5 % zu niedrig
@@ -284,6 +284,7 @@ Erstelle eine `.env` Datei (optional für Single-User, erforderlich für Multi-U
 | `DB_PATH` | `data/tracker.db` | Pfad zur SQLite-Datenbank |
 | `BACKUP_PATH` | *(leer)* | Zielverzeichnis für automatische Backups |
 | `BACKUP_INTERVAL_HOURS` | `6` | Backup-Intervall in Stunden |
+| `BACKUP_KEEP` | `10` | Anzahl der Sicherungen, die behalten werden |
 | `GITHUB_TOKEN` | — | GitHub Personal Access Token (für GitHub-Tab) |
 | `CLAUDE_USAGE_POLL_MINUTES` | `5` | Minuten zwischen zwei Abrufen der Claude-Abo-Limits (mindestens 2) |
 | `CLAUDE_USAGE_ENABLED` | `true` | `false` schaltet die Abo-Limits ab (im Mehrnutzer-Modus immer aus) |
@@ -413,7 +414,7 @@ Im Übersicht-Tab werden aktive Claude-Code-Sessions live angezeigt (grüne Sekt
 | JSON-Export | `curl http://localhost:5010/api/export > export.json` |
 
 - Backups werden beim Start und im konfigurierten Intervall erstellt
-- Maximal 10 Backup-Kopien (ältere werden automatisch gelöscht)
+- Maximal 10 Backup-Kopien, einstellbar über `BACKUP_KEEP` (ältere werden automatisch gelöscht)
 - Atomares Backup via SQLite `VACUUM INTO`
 - Sicherheitscheck: Backups kleiner als 50% des letzten Backups werden abgelehnt, um korrupte/leere Datenbanken zu verhindern
 
